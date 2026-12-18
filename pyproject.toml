@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yeg-gtfs"
+version = "0.0.1"
+description = "A toolkit for working with the Edmonton GTFS-Realtime archive dataset."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "polars>=2.2",
+    "huggingface_hub",
+]
+
+[project.optional-dependencies]
+pandas = ["pyarrow", "pandas"]
+dev = ["pytest"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yeg_gtfs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
