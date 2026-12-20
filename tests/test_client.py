@@ -550,7 +550,7 @@ class TestImportsAndInit:
 
         assert ExportedArchive is Archive
         assert ExportedSnapshot is Snapshot
-        assert yeg_gtfs.__version__ == "0.0.1"
+        assert yeg_gtfs.__version__ == "0.1.0"
         assert yeg_gtfs.__all__ == ["Archive", "Snapshot", "__version__"]
 
     def test_archive_init_makes_zero_network_calls(self, hub, tmp_path) -> None:
