@@ -5,10 +5,12 @@ Python SDK for the [Edmonton GTFS-Realtime Archive](https://huggingface.co/datas
 ## Install
 
 ```bash
-pip install "git+https://github.com/wowow2/yeg-gtfs-sdk.git"
+pip install yeg-gtfs
 # optional pandas / pyarrow export support
-pip install "yeg-gtfs[pandas] @ git+https://github.com/wowow2/yeg-gtfs-sdk.git"
+pip install "yeg-gtfs[pandas]"
 ```
+
+From source: `pip install "git+https://github.com/wowow2/yeg-gtfs-sdk.git"`.
 
 Requires Python 3.11+ and `polars>=2.2`.
 
