@@ -26,7 +26,28 @@ MANIFEST_PATH = "static_parquet/manifest.jsonl"
 
 @dataclass(frozen=True)
 class Snapshot:
-    """One parsed line from ``static_parquet/manifest.jsonl``."""
+    """One parsed static snapshot entry from ``static_parquet/manifest.jsonl``.
+
+    Attributes
+    ----------
+    sha12:
+        12-character snapshot id; pass to ``Archive.static(..., sha12=...)``.
+    observed_date_utc:
+        Date the snapshot was observed. ``Archive.static(service_date=...)``
+        selects the newest snapshot observed on or before that date, falling
+        back to the earliest snapshot when the date predates all entries.
+    tables:
+        Frozenset of available static table names (iteration order is
+        arbitrary), including curated and untyped tables. Note that GTFS
+        ``calendar`` is not present; only ``calendar_dates`` is.
+    feed_info:
+        Feed metadata for the snapshot, such as ``feed_version`` and feed
+        validity dates.
+    untyped_tables:
+        Frozenset of tables stored with all-string columns.
+    skipped_tables:
+        Mapping of skipped table name to the conversion/header reason.
+    """
 
     sha12: str
     observed_date_utc: date

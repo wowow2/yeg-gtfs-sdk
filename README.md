@@ -1,6 +1,6 @@
 # yeg-gtfs
 
-Python SDK for the [Edmonton GTFS-Realtime Archive](https://huggingface.co/datasets/wowow2005/yeg-gtfs-archive). It streams Parquet over HTTP range requests by default (`cache=False`) and returns composable `pl.LazyFrame` objects.
+Python SDK for the [Edmonton-region GTFS-Realtime Archive](https://huggingface.co/datasets/wowow2005/yeg-gtfs-archive). It streams Parquet over HTTP range requests by default (`cache=False`) and returns composable `pl.LazyFrame` objects.
 
 ## Install
 
@@ -64,10 +64,22 @@ archive.manifest() -> list[Snapshot]; archive.latest_snapshot() -> Snapshot; arc
   (`trips` + `routes`), recovering missing `route_id` values, replacing RT `direction_id` (1..12) with
   static 0/1, and preserving RT-only routes (566, A15, A16). `routes=` requires `enrich=True` on
   `trip_updates` and `unpack=True` on `alerts`.
+- Static snapshots and joins: scan a static table with
+  `archive.static("stop_times", service_date="2026-12-07")` (discover tables with `archive.manifest()`;
+  there is no `calendar` table, only `calendar_dates`). Static and realtime tables cover Edmonton-region
+  agencies (ETS, St. Albert, Strathcona, Spruce Grove, Fort Saskatchewan, Beaumont, Leduc), and untyped
+  tables keep all-string columns. Realtime `arrival_time`/`departure_time` are UTC datetimes while static
+  `stop_times` stores Int32 seconds since midnight (up to `28:00`), so join with `suffix="_sched"`:
+
+  ```python
+  rt.join(archive.static("stop_times", service_date="2026-12-07"), on=["trip_id", "stop_sequence"], how="left", suffix="_sched")
+  ```
+
 - Deduplication and pre-load: `deduplicate=True` drops null-`trip_id` rows and keeps the latest row per
-  `(run_date, trip_id, stop_sequence)`, preferring populated delay/route/vehicle on ties; `run_date` is
-  a nullable `YYYYMMDD` string. Every day's `02:00-04:00` tail contains D+1 pre-loads, so pass
-  `exclude_preload=True` for service-day-D analysis; owl buses and null-`run_date` rows are preserved.
+  `(run_date, trip_id, stop_sequence)`, preferring populated delay/route/vehicle on ties; it also adds a
+  nullable `run_date` (`YYYYMMDD` string), which is absent when `deduplicate=False`. Every day's
+  `02:00-04:00` tail contains D+1 pre-loads, so pass `exclude_preload=True` for service-day-D analysis;
+  owl buses and null-`run_date` rows are preserved.
 - Alerts: unpacked by default (`unpack=True`), one row per alert per 120 s poll; group by `alert_id`
   for distinct alerts and use `fetched_at_utc` for feed presence.
 - Bus-only RT and health warnings: RT omits LRT (`021R`, `022R`, `023R`; use `archive.static(...)`).
